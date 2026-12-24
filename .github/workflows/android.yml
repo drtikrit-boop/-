@@ -29,19 +29,54 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept Android SDK licenses and install required components
+      - name: Configure preinstalled Android SDK and accept licenses
         shell: bash
         run: |
           set -euo pipefail
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" > /dev/null || true
-          # Install compileSdk 37 (handles android-37 or android-37.0 naming if available)
-          sdkmanager "platforms;android-37" > /dev/null 2>&1 \
-            || sdkmanager "platforms;android-37.0" > /dev/null 2>&1 \
-            || true
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "Using Android SDK at: $SDK_DIR"
+          if [ ! -d "$SDK_DIR" ]; then
+            echo "ERROR: Android SDK directory not found at $SDK_DIR"
+            exit 1
+          fi
+
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+
+          SDKMANAGER=""
+          if [ -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+          else
+            FOUND="$(find "$SDK_DIR/cmdline-tools" -maxdepth 3 -type f -name sdkmanager 2>/dev/null | head -n 1 || true)"
+            if [ -n "$FOUND" ] && [ -x "$FOUND" ]; then
+              SDKMANAGER="$FOUND"
+            elif command -v sdkmanager >/dev/null 2>&1; then
+              SDKMANAGER="$(command -v sdkmanager)"
+            fi
+          fi
+
+          echo "$SDK_DIR/platform-tools" >> "$GITHUB_PATH"
+          if [ -n "$SDKMANAGER" ]; then
+            echo "Found sdkmanager at: $SDKMANAGER"
+            echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+            set +o pipefail
+            yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses > /dev/null 2>&1 || true
+            set -o pipefail
+            "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" > /dev/null || true
+            "$SDKMANAGER" --sdk_root="$SDK_DIR" "platforms;android-37" > /dev/null 2>&1 \
+              || "$SDKMANAGER" --sdk_root="$SDK_DIR" "platforms;android-37.0" > /dev/null 2>&1 \
+              || true
+          else
+            echo "WARNING: sdkmanager not found; continuing so Gradle can use preinstalled SDK components."
+          fi
+
+          # Ensure common Android SDK license hashes are present without overwriting accepted ones
+          mkdir -p "$SDK_DIR/licenses"
+          touch "$SDK_DIR/licenses/android-sdk-license" "$SDK_DIR/licenses/android-sdk-preview-license"
+          grep -qxF "24333f8a63b6825ea9c5514f83c2829b004d1fee" "$SDK_DIR/licenses/android-sdk-license" \
+            || printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee\n" >> "$SDK_DIR/licenses/android-sdk-license"
+          grep -qxF "84831b9409646a918e30573bab4c9c91346d8abd" "$SDK_DIR/licenses/android-sdk-preview-license" \
+            || printf "\n84831b9409646a918e30573bab4c9c91346d8abd\n" >> "$SDK_DIR/licenses/android-sdk-preview-license"
 
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
