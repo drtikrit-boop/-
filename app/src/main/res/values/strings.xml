@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">نطقني</string>
+    <string name="app_name_full">نطقني | NOTQNI</string>
+    <string name="app_subtitle">رحلتك نحو تواصل أفضل</string>
+    <string name="supervisor_name">إعداد وإشراف الدكتور أحمد أياد أنور</string>
+    <string name="supervisor_title">اختصاص طب السمع والتخاطب والاتزان</string>
+    <string name="supervisor_name_en">Dr. Ahmed Ayad Anwer</string>
+    <string name="supervisor_title_en">Audiovestibular &amp; Speech Medicine Specialist</string>
+    <string name="offline_badge">يعمل دون إنترنت • خصوصية محلية</string>
+    <string name="disclaimer_educational">ملاحظة مهنية: هذا التطبيق مخصص للدعم التعليمي ومتابعة التدريب فقط، ولا يُعد بديلاً عن التقييم أو التشخيص الطبي أو السريري المباشر.</string>
+</resources>

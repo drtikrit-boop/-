@@ -1,0 +1,6 @@
+{
+  "name": "نطقني | NOTQNI",
+  "description": "تطبيق عربي احترافي لتطوير النطق واللغة لدى الأطفال — إعداد وإشراف الدكتور أحمد أياد أنور — يعمل دون إنترنت.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
